@@ -1,0 +1,51 @@
+# Render everything in ./jobs:      docker compose run --rm renderer
+# Render one file from stdin:       docker compose run --rm -T renderer - < my-clip.yaml
+# Check job files only:             docker compose run --rm renderer --check
+services:
+  renderer:
+    build: .
+    image: deadlock-renderer:latest
+    env_file: .env            # STEAM_LOGIN / STEAM_PASSWORD of an account that owns Deadlock
+    environment:
+      RUST_LOG: info
+      DLR_GAME_CONSOLE_LOG: "${DLR_GAME_CONSOLE_LOG:-0}"   # 1 = keep game/citadel/console.log
+      VK_LOADER_DRIVERS_SELECT: "*nvidia*"
+    volumes:
+      - ./jobs:/jobs:ro                     # YAML job files
+      - ./output:/output                    # rendered videos
+      - ./demos:/demos:ro                   # your own demo files (as /demos/<file>)
+      - ./data/cache:/cache                 # downloaded demos
+      - ${GAME_DIR:-./data/game}:/game      # Steam library with game/bin/win64/deadlock.exe
+      - steam-home:/home/render             # Steam client + Wine prefix (persisted, ~2 GB)
+    shm_size: 2g
+    security_opt:
+      # Steam's runtime needs unprivileged user namespaces; Ubuntu hosts only allow them for
+      # processes under a profile with `userns,` (the stock `steam` profile has it).
+      - apparmor=steam
+      - seccomp=unconfined
+    devices:
+      - nvidia.com/gpu=all                  # NVIDIA GPU via the NVIDIA Container Toolkit (CDI)
+    depends_on:
+      update:
+        condition: service_completed_successfully   # demos only play on the current game build
+
+
+  # Installs / updates the game files; runs before every renderer start (quick when up to date).
+  update:
+    image: cm2network/steamcmd:latest
+    user: "1000:1000"
+    env_file: .env
+    environment:
+      HOME: /tmp/steamcmd-home
+    volumes:
+      - ${GAME_DIR:-./data/game}:/game
+    entrypoint:
+      - bash
+      - -c
+      - |
+        rm -rf $$HOME && mkdir -p $$HOME && cp -r /home/steam/steamcmd $$HOME/ &&
+        $$HOME/steamcmd/steamcmd.sh +@sSteamCmdForcePlatformType windows +force_install_dir /game \
+          +login "$$STEAM_LOGIN" "$$STEAM_PASSWORD" +app_update 1422450 +quit
+
+volumes:
+  steam-home:

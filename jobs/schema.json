@@ -1,0 +1,1126 @@
+{
+  "$defs": {
+    "Animated": {
+      "anyOf": [
+        {
+          "format": "float",
+          "type": "number"
+        },
+        {
+          "properties": {
+            "ease": {
+              "$ref": "#/$defs/Ease"
+            },
+            "from": {
+              "format": "float",
+              "type": "number"
+            },
+            "to": {
+              "format": "float",
+              "type": "number"
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "A number, or `{from, to, ease}` animated over the shot (`ease`: `linear` or `smooth`)."
+    },
+    "Camera": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "The game's auto-director.",
+          "properties": {
+            "type": {
+              "const": "auto",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The player's own over-the-shoulder view. `distance` (game units behind the pivot; the\ngame's default is about 135) and `fov` (degrees, 50–150; default 90) pull the camera back\nor widen it, e.g. for portrait renders. Without them the hero's own camera data is used.",
+          "properties": {
+            "distance": {
+              "default": null,
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "fov": {
+              "default": null,
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "target": {
+              "$ref": "#/$defs/Target"
+            },
+            "type": {
+              "const": "player",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "target"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Above the target, following it.",
+          "properties": {
+            "height": {
+              "$ref": "#/$defs/Animated"
+            },
+            "pitch": {
+              "$ref": "#/$defs/Animated",
+              "description": "Degrees below the horizon (90 = straight down)."
+            },
+            "smoothing": {
+              "$ref": "#/$defs/Seconds"
+            },
+            "target": {
+              "$ref": "#/$defs/Target"
+            },
+            "type": {
+              "const": "sky",
+              "type": "string"
+            },
+            "yaw": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Animated"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fixed compass direction to look towards (degrees); default: the target's direction of travel."
+            }
+          },
+          "required": [
+            "type",
+            "target"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Behind the target, along its direction of travel.",
+          "properties": {
+            "distance": {
+              "$ref": "#/$defs/Animated"
+            },
+            "height": {
+              "$ref": "#/$defs/Animated"
+            },
+            "smoothing": {
+              "$ref": "#/$defs/Seconds"
+            },
+            "target": {
+              "$ref": "#/$defs/Target"
+            },
+            "type": {
+              "const": "chase",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "target"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Circling the target.",
+          "properties": {
+            "angle": {
+              "$ref": "#/$defs/Animated",
+              "description": "Starting angle in degrees."
+            },
+            "height": {
+              "$ref": "#/$defs/Animated"
+            },
+            "radius": {
+              "$ref": "#/$defs/Animated"
+            },
+            "smoothing": {
+              "$ref": "#/$defs/Seconds"
+            },
+            "speed": {
+              "default": 30.0,
+              "description": "Degrees per second (negative = clockwise).",
+              "format": "float",
+              "type": "number"
+            },
+            "target": {
+              "$ref": "#/$defs/Target"
+            },
+            "type": {
+              "const": "orbit",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "target"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A camera at a position (fixed, or attached to another player), looking at a target or in a\nfixed direction.",
+          "properties": {
+            "angles": {
+              "description": "`[pitch, yaw]` when not looking at something.",
+              "items": {
+                "format": "float",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "look_at": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Point"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "position": {
+              "$ref": "#/$defs/Point"
+            },
+            "smoothing": {
+              "$ref": "#/$defs/Seconds"
+            },
+            "type": {
+              "const": "fixed",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "position"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "From another player's eyes, looking at the target.",
+          "properties": {
+            "eye_height": {
+              "$ref": "#/$defs/Animated"
+            },
+            "forward": {
+              "$ref": "#/$defs/Animated",
+              "description": "Moves the eye towards the target so the viewer's own model does not block the view."
+            },
+            "from": {
+              "$ref": "#/$defs/Target"
+            },
+            "look_at": {
+              "$ref": "#/$defs/Target"
+            },
+            "smoothing": {
+              "$ref": "#/$defs/Seconds"
+            },
+            "type": {
+              "const": "pov",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "from",
+            "look_at"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Keyframed camera path; times are relative to the shot start.",
+          "properties": {
+            "keyframes": {
+              "items": {
+                "$ref": "#/$defs/Keyframe"
+              },
+              "type": "array"
+            },
+            "smooth": {
+              "default": false,
+              "type": "boolean"
+            },
+            "type": {
+              "const": "path",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "keyframes"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "One given `[x, y, z, pitch, yaw]` per frame (60 per second) from the shot start, e.g.\ncomputed by another program. The first and last are held before and after them.",
+          "properties": {
+            "poses": {
+              "items": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 5,
+                "minItems": 5,
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "poses",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "poses"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "CameraSpec": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/Camera"
+        }
+      ],
+      "description": "Camera: `auto`, `killer`, `victim`, a player name, or a full camera definition."
+    },
+    "Clip": {
+      "additionalProperties": false,
+      "description": "Which part of the demo to render. Exactly one of `kill`, `at`, or `start`+`end`.",
+      "properties": {
+        "after": {
+          "$ref": "#/$defs/Seconds",
+          "description": "Context after `kill`/`at`."
+        },
+        "at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A moment, e.g. a kill timestamp."
+        },
+        "before": {
+          "$ref": "#/$defs/Seconds",
+          "description": "Context before `kill`/`at`."
+        },
+        "end": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kill": {
+          "description": "Index into the demo's kill list (see `--info`).",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "start": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Codec": {
+      "enum": [
+        "h264",
+        "hevc",
+        "av1"
+      ],
+      "type": "string"
+    },
+    "DemoSource": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "properties": {
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "cluster": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "match_id": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "salt": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "match_id",
+            "cluster",
+            "salt"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "`http(s)://…` or a path inside the container, or the replay CDN coordinates."
+    },
+    "Ease": {
+      "enum": [
+        "linear",
+        "smooth"
+      ],
+      "type": "string"
+    },
+    "EncoderChoice": {
+      "enum": [
+        "auto",
+        "hardware",
+        "software"
+      ],
+      "type": "string"
+    },
+    "Graphics": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Quality"
+        },
+        {
+          "description": "Per-setting overrides on top of the preset; every field is optional.",
+          "properties": {
+            "antialiasing": {
+              "description": "0 = none, 1 = FXAA, 2 = CMAA (used when `upscaling` is `none`)",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "area_lights": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "bloom": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "depth_of_field": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "fog_quality": {
+              "description": "0..=2",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "motion_blur": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "particle_feathering": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "preset": {
+              "$ref": "#/$defs/Quality"
+            },
+            "shader_quality": {
+              "description": "0..=1",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "shadow_quality": {
+              "description": "0..=3",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "ssao_quality": {
+              "description": "0..=3",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "upscaling": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Upscaling"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        }
+      ],
+      "description": "A preset name, or `{preset, shadow_quality, motion_blur, …}`."
+    },
+    "HudSettings": {
+      "properties": {
+        "css": {
+          "description": "Extra Panorama CSS appended to the HUD stylesheet.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hide": {
+          "default": [],
+          "description": "Components to hide: names like `minimap`, `top_bar`, `kill_feed`, or `\"#PanelId\"`.\nComponents can also be toggled with `<component>: false` keys.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "only": {
+          "description": "Show only this component (name or `\"#PanelId\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "visible": {
+          "description": "Whether the HUD is shown at all (default `true` for a mapping).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "HudSpec": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/HudSettings"
+        }
+      ],
+      "description": "`hud: true|false`, or a mapping: `{minimap: false, kill_feed: false, …}` toggles single\ncomponents, plus `hide: [...]`, `only: <component>`, `css: \"...\"`, `visible: bool`."
+    },
+    "Keyframe": {
+      "additionalProperties": false,
+      "properties": {
+        "angles": {
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "look_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Point"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "position": {
+          "$ref": "#/$defs/Point"
+        },
+        "time": {
+          "$ref": "#/$defs/Seconds"
+        }
+      },
+      "required": [
+        "time",
+        "position"
+      ],
+      "type": "object"
+    },
+    "Output": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/OutputSettings"
+        }
+      ]
+    },
+    "OutputSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "codec": {
+          "$ref": "#/$defs/Codec"
+        },
+        "crf": {
+          "description": "Constant quality (0-51, lower is better).",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "encoder": {
+          "$ref": "#/$defs/EncoderChoice",
+          "description": "`auto` uses NVENC when available."
+        },
+        "ffmpeg_args": {
+          "default": [],
+          "description": "Extra ffmpeg output arguments, appended before the file name.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "preset": {
+          "description": "Encoder preset (e.g. `p5` for NVENC, `veryfast` for x264).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Point": {
+      "anyOf": [
+        {
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        {
+          "properties": {
+            "offset": {
+              "default": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "items": {
+                "format": "float",
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "player": {
+              "$ref": "#/$defs/Target"
+            }
+          },
+          "required": [
+            "player"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "A world position: `[x, y, z]`, a player (`killer`, a name, `{account_id}`, …), or\n`{player, offset: [x, y, z]}`."
+    },
+    "Quality": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ],
+      "type": "string"
+    },
+    "Resolution": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "properties": {
+            "height": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "width": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "`1920x1080`, `1080p`, `720p`, … or `{width, height}`."
+    },
+    "Role": {
+      "enum": [
+        "killer",
+        "victim"
+      ],
+      "type": "string"
+    },
+    "Seconds": {
+      "anyOf": [
+        {
+          "format": "double",
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "A duration: seconds as a number, or a string like `2.5s`, `500ms`, `1m30s`."
+    },
+    "Shot": {
+      "additionalProperties": false,
+      "description": "One part of the clip with its own camera.",
+      "properties": {
+        "camera": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CameraSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "console": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Seconds"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Length of the shot; the last shot may omit it and runs to the end of the clip."
+        },
+        "hud": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HudSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "HUD for this shot (same forms as the video's `hud`). Hiding different components than the\nneighbouring shots restarts the game in between."
+        },
+        "transition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Seconds"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Glide from the previous shot's camera into this one over this time instead of cutting\n(both cameras must be computed ones, not `auto`/player views)."
+        },
+        "until": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Alternatively: the shot ends at this point in the demo."
+        }
+      },
+      "type": "object"
+    },
+    "Target": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Role"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "properties": {
+            "account_id": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "account_id"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "steam_id": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "steam_id"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "hero_id": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "hero_id"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "slot": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "slot"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "A player, by any of these keys, or `killer` / `victim` for kill clips."
+    },
+    "TimeSpec": {
+      "anyOf": [
+        {
+          "format": "double",
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "A point in the demo: match-clock seconds (number), `\"mm:ss[.f]\"` / `\"h:mm:ss\"` on the\nin-game clock, or a demo tick (`\"6837t\"`)."
+    },
+    "Upscaling": {
+      "description": "Anti-aliasing / upscaling. Clips always render at native resolution.",
+      "oneOf": [
+        {
+          "const": "none",
+          "description": "No temporal upscaler; post-process anti-aliasing only (`antialiasing`).",
+          "type": "string"
+        },
+        {
+          "const": "auto",
+          "description": "The game's default: DLSS (DLAA at native resolution) where available, otherwise FSR3 TAA.\nNot supported on software rasterizers.",
+          "type": "string"
+        }
+      ]
+    },
+    "VideoFields": {
+      "additionalProperties": false,
+      "description": "Video keys; in `videos`, keys missing here come from `defaults`.",
+      "properties": {
+        "audio": {
+          "default": true,
+          "description": "Record the game's sound (default `true`). Videos with audio render in real time;\n`false` renders silent videos about 2-3x faster.",
+          "type": "boolean"
+        },
+        "camera": {
+          "$ref": "#/$defs/CameraSpec",
+          "description": "Camera for the whole clip, or the default for shots without a camera."
+        },
+        "clip": {
+          "$ref": "#/$defs/Clip"
+        },
+        "console": {
+          "default": [],
+          "description": "Extra console commands run before every shot (advanced).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "demo": {
+          "$ref": "#/$defs/DemoSource"
+        },
+        "graphics": {
+          "$ref": "#/$defs/Graphics",
+          "description": "In-game graphics: a preset name or `{preset, <setting>: value, …}`."
+        },
+        "hud": {
+          "$ref": "#/$defs/HudSpec",
+          "description": "Game HUD: `false` (default, clean frames), `true`, or `{hide: [minimap, …], only, css}`."
+        },
+        "name": {
+          "description": "Used for log messages and the default output file name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "output": {
+          "$ref": "#/$defs/Output",
+          "description": "Output file (default `<output dir>/<name>.mp4`) or encoder settings."
+        },
+        "preroll": {
+          "$ref": "#/$defs/Seconds",
+          "description": "Rendered before each shot and dropped, so cameras and effects settle."
+        },
+        "resolution": {
+          "$ref": "#/$defs/Resolution"
+        },
+        "shots": {
+          "description": "Split the clip into consecutive shots with their own cameras.",
+          "items": {
+            "$ref": "#/$defs/Shot"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "VideoSpec": {
+      "additionalProperties": false,
+      "description": "One video to render.",
+      "properties": {
+        "audio": {
+          "default": true,
+          "description": "Record the game's sound (default `true`). Videos with audio render in real time;\n`false` renders silent videos about 2-3x faster.",
+          "type": "boolean"
+        },
+        "camera": {
+          "$ref": "#/$defs/CameraSpec",
+          "description": "Camera for the whole clip, or the default for shots without a camera."
+        },
+        "clip": {
+          "$ref": "#/$defs/Clip"
+        },
+        "console": {
+          "default": [],
+          "description": "Extra console commands run before every shot (advanced).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "demo": {
+          "$ref": "#/$defs/DemoSource"
+        },
+        "graphics": {
+          "$ref": "#/$defs/Graphics",
+          "description": "In-game graphics: a preset name or `{preset, <setting>: value, …}`."
+        },
+        "hud": {
+          "$ref": "#/$defs/HudSpec",
+          "description": "Game HUD: `false` (default, clean frames), `true`, or `{hide: [minimap, …], only, css}`."
+        },
+        "name": {
+          "description": "Used for log messages and the default output file name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "output": {
+          "$ref": "#/$defs/Output",
+          "description": "Output file (default `<output dir>/<name>.mp4`) or encoder settings."
+        },
+        "preroll": {
+          "$ref": "#/$defs/Seconds",
+          "description": "Rendered before each shot and dropped, so cameras and effects settle."
+        },
+        "resolution": {
+          "$ref": "#/$defs/Resolution"
+        },
+        "shots": {
+          "description": "Split the clip into consecutive shots with their own cameras.",
+          "items": {
+            "$ref": "#/$defs/Shot"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "demo",
+        "clip"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "anyOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "defaults": {
+          "$ref": "#/$defs/VideoFields",
+          "description": "Merged into every video."
+        },
+        "videos": {
+          "items": {
+            "$ref": "#/$defs/VideoFields"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "videos"
+      ],
+      "type": "object"
+    },
+    {
+      "$ref": "#/$defs/VideoSpec"
+    }
+  ],
+  "description": "Schema of one YAML document (for `--schema`).",
+  "title": "Document"
+}

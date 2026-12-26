@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../schema.json
+# The kill with a trimmed HUD: no minimap, kill feed, chat or watermark; the last second shows
+# only the top bar.
+name: hud-trimmed
+demo: {match_id: 113347457, cluster: 181, salt: 1793946351}
+clip: {kill: 0, before: 4s, after: 2s}
+camera: killer
+hud: {minimap: false, kill_feed: false, chat: false, watermark: false}
+shots:
+  - duration: 5s
+  - hud: {only: top_bar}

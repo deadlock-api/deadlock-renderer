@@ -1,0 +1,24 @@
+[package]
+name = "deadlock-camera"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Camera rigs for Deadlock demos: sky, chase, orbit, POV, keyframed paths, glides and custom rigs as one pose per frame"
+
+[features]
+default = ["demo"]
+# implements `Positions` for `deadlock_demo_info::DemoInfo`
+demo = ["dep:deadlock-demo-info"]
+# deserialization and JSON schema of the value types
+serde = ["dep:serde", "dep:schemars"]
+
+[dependencies]
+deadlock-demo-info = { workspace = true, optional = true }
+schemars = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+thiserror.workspace = true
+
+[lints]
+workspace = true

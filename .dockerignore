@@ -1,0 +1,8 @@
+target
+data
+demos
+output
+jobs
+.env
+*.md
+scripts

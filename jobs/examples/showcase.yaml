@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../schema.json
+# One kill, several cameras: a crane shot that glides into the victim's eyes, an orbit that
+# zooms in, and the killer's own view at the end.
+name: showcase-kill
+demo: http://replay181.valve.net/1422450/113347457_1793946351.dem.bz2
+clip:
+  kill: 0            # first kill of the match (see `deadlock-renderer --info <demo>`)
+  before: 6s
+  after: 2s
+resolution: 1080p
+graphics: high
+shots:
+  - duration: 2s     # crane down from high above the killer
+    camera: {type: sky, target: killer, height: {from: 2500, to: 900}, pitch: {from: 85, to: 60}}
+  - duration: 2s     # glide (1 s) from the sky into the victim's eyes, watching the killer
+    transition: 1s
+    camera: {type: pov, from: victim, look_at: killer}
+  - duration: 2s     # hard cut: orbit around the killer while moving in
+    camera: {type: orbit, target: killer, radius: {from: 600, to: 250}, height: 150, speed: 60}
+  - camera: killer   # the rest: the killer's own over-the-shoulder view

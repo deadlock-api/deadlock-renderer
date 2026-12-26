@@ -1,0 +1,17 @@
+[package]
+name = "deadlock-demo-info"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+description = "Extract metadata (tick rate, players, kills, match clock) from Deadlock .dem files"
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+haste = { git = "https://github.com/deadlock-api/deadlock-api.git" }
+prost = "0.14.4"
+serde.workspace = true
+
+[lints]
+workspace = true

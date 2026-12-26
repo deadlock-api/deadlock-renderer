@@ -1,0 +1,48 @@
+[package]
+name = "deadlock-renderer"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Renders Deadlock demo clips to video with the real game client, as a library or from YAML job files"
+
+[lib]
+name = "deadlock_renderer"
+
+[[bin]]
+name = "deadlock-renderer"
+path = "src/main.rs"
+required-features = ["cli"]
+
+[features]
+default = ["cli"]
+# the command line program
+cli = ["dep:clap", "dep:tracing-subscriber"]
+
+[dependencies]
+clap = { version = "4.6.7", features = ["derive"], optional = true }
+crc32fast = "1.5.0"
+schemars.workspace = true
+serde_yaml_ng = "0.10.0"
+bzip2 = "0.6.1"
+deadlock-camera = { workspace = true, features = ["serde"] }
+deadlock-demo-info.workspace = true
+futures-util = "0.3.34"
+nix = { version = "0.31.3", features = ["fs", "signal"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "stream"] }
+serde = { workspace = true, features = ["rc"] }
+serde_json.workspace = true
+strum = { version = "0.28.0", features = ["derive"] }
+sha2 = "0.11"
+thiserror.workspace = true
+tokio = { version = "1.53.2", features = ["full"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"], optional = true }
+zstd = "0.14.0"
+
+[dev-dependencies]
+jsonschema = { version = "0.58.6", default-features = false }
+
+[lints]
+workspace = true

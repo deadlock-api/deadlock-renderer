@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../schema.json
+# Several clips sharing settings; every entry in `videos` is merged over `defaults`.
+defaults:
+  demo: {match_id: 113347457, cluster: 181, salt: 1793946351}
+  resolution: 1280x720
+  graphics: {preset: medium, motion_blur: false}
+  output: {codec: h264, crf: 22}
+videos:
+  - name: chase-cam
+    clip: {kill: 1, before: 4s, after: 2s}
+    camera: {type: chase, target: killer, distance: 300, height: 180}
+  - name: fixed-cam
+    clip: {kill: 0, before: 3s, after: 2s}
+    camera:
+      type: fixed
+      position: {player: victim, offset: [0, 0, 400]}   # above the victim (held where it died)
+      look_at: {player: killer, offset: [0, 0, 50]}
+  - name: crane-path
+    clip: {kill: 0, before: 3s, after: 1s}
+    camera:
+      type: path
+      smooth: true
+      keyframes:
+        - {time: 0, position: {player: killer, offset: [-600, 0, 900]}, look_at: {player: killer}}
+        - {time: 4s, position: {player: killer, offset: [-250, 100, 150]}, look_at: {player: victim}}
+  - name: auto-director-hud
+    audio: false                 # silent, renders 2-3x faster
+    clip: {start: "10:00", end: "10:08"}
+    camera: auto
+    hud: true
