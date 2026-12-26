@@ -559,7 +559,11 @@ static void check_control(void) {
     g_drained_index = -1;
     if (lockstep == 1) {
         struct sockaddr_un addr = {.sun_family = AF_UNIX};
-        snprintf(addr.sun_path, sizeof addr.sun_path, "%s/lock.sock", cap_dir());
+        int len = snprintf(addr.sun_path, sizeof addr.sun_path, "%s/lock.sock", cap_dir());
+        if (len < 0 || (size_t)len >= sizeof addr.sun_path) {
+            log_msg("lockstep: the path of the capture directory is too long: %s", cap_dir());
+            return;
+        }
         g_lock_fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
         if (g_lock_fd >= 0 && connect(g_lock_fd, (struct sockaddr *)&addr, sizeof addr) != 0) {
             log_msg("lockstep: cannot connect to %s", addr.sun_path);

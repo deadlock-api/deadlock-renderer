@@ -99,7 +99,7 @@ impl Recorder {
 
 /// Decodes interleaved `f32` frames.
 fn samples(raw: &[u8]) -> impl Iterator<Item = f32> + '_ {
-    raw.chunks_exact(4).map(|b| <[u8; 4]>::try_from(b).map_or(0.0, f32::from_le_bytes))
+    raw.as_chunks().0.iter().map(|b| f32::from_le_bytes(*b))
 }
 
 /// The first sound after at least `MIN_SILENCE` of silence, as a sample frame index (from
@@ -107,7 +107,7 @@ fn samples(raw: &[u8]) -> impl Iterator<Item = f32> + '_ {
 pub fn find_onset(raw: &[u8], from: u64) -> Option<u64> {
     let min_silent = duration_frames(MIN_SILENCE);
     let mut silent = 0u64;
-    let frames = raw.chunks_exact(FRAME_BYTES);
+    let frames = raw.as_chunks::<FRAME_BYTES>().0.iter();
     for (i, frame) in frames.enumerate().skip(usize::try_from(from).unwrap_or(usize::MAX)) {
         if samples(frame).all(|s| s.abs() < SILENCE) {
             silent += 1;
